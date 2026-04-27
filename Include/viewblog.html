@@ -1,0 +1,67 @@
+<div class="divPage">
+	<h2>Blog Entries</h2>
+	<?php if (empty($blogs)): ?>
+		<p>No blog entries yet.</p>
+	<?php else: ?>
+		<?php
+		$utils = $utils ?? new myfunctions();
+		foreach ($blogs as $b):
+			$authorFull = $b['firstname'] . ' ' . $b['lastname'];
+			$isSuper    = ((int)$b['superuser'] === 1);
+			$isExpert   = $utils->is_expert((int)$b['userid'], (int)$b['subjectid']);
+		?>
+			<div class="blogEntry" style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+				<h3><?php echo htmlspecialchars($b['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
+				<p style="color:#555;">
+					Subject: <strong><?php echo htmlspecialchars($b['subject_title'], ENT_QUOTES, 'UTF-8'); ?></strong>
+					&nbsp;|&nbsp; Posted by
+					<span style="<?php if($isSuper) echo 'color:red; font-weight:bold;'; ?>">
+						<?php echo htmlspecialchars($authorFull, ENT_QUOTES, 'UTF-8'); ?>
+					</span>
+					<?php if ($isExpert): ?>
+						<img src="./Images/Expert.png" alt="Expert" title="Subject Expert" style="height:16px; vertical-align:middle;"/>
+					<?php endif; ?>
+					&nbsp;on <?php echo htmlspecialchars($b['postdate'], ENT_QUOTES, 'UTF-8'); ?>
+					at <?php echo htmlspecialchars($b['posttime'], ENT_QUOTES, 'UTF-8'); ?>
+				</p>
+				<p><?php echo nl2br(htmlspecialchars($b['body'], ENT_QUOTES, 'UTF-8')); ?></p>
+
+				<?php $comments = $utils->get_comments_for_blog((int)$b['blogid']); ?>
+				<div class="comments" style="margin-left:20px;">
+					<strong>Comments (<?php echo count($comments); ?>):</strong>
+					<?php if (empty($comments)): ?>
+						<p><em>No comments yet.</em></p>
+					<?php else: foreach ($comments as $c):
+						$cFull   = $c['firstname'] . ' ' . $c['lastname'];
+						$cSuper  = ((int)$c['superuser'] === 1);
+						$cExpert = $utils->is_expert((int)$c['userid'], (int)$b['subjectid']);
+					?>
+						<div class="commentItem" style="border-top:1px dashed #ddd; padding:5px 0;">
+							<span style="<?php if($cSuper) echo 'color:red; font-weight:bold;'; ?>">
+								<?php echo htmlspecialchars($cFull, ENT_QUOTES, 'UTF-8'); ?>
+							</span>
+							<?php if ($cExpert): ?>
+								<img src="./Images/Expert.png" alt="E" title="Subject Expert" style="height:14px; vertical-align:middle;"/>
+							<?php endif; ?>
+							<small>
+								&nbsp;- <?php echo htmlspecialchars($c['commentdate'], ENT_QUOTES, 'UTF-8'); ?>
+								<?php echo htmlspecialchars($c['commenttime'], ENT_QUOTES, 'UTF-8'); ?>
+							</small>
+							<div><?php echo nl2br(htmlspecialchars($c['comment'], ENT_QUOTES, 'UTF-8')); ?></div>
+						</div>
+					<?php endforeach; endif; ?>
+				</div>
+
+				<?php if ($isLoggedIn): ?>
+					<p style="margin-top:8px;">
+						<a href="./Customer/createcomment.php?blog=<?php echo (int)$b['blogid']; ?>">Add Comment</a>
+					</p>
+				<?php endif; ?>
+			</div>
+		<?php endforeach; ?>
+	<?php endif; ?>
+
+	<?php if (!$isLoggedIn): ?>
+		<p><a href="./Account/login.php">Log in</a> to post comments or new blog entries.</p>
+	<?php endif; ?>
+</div>

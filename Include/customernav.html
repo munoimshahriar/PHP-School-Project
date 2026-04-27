@@ -1,0 +1,25 @@
+<nav class="navbar">
+	<div class="navbutton">
+		<a href="../Customer/landing.php">Home</a>
+	</div>
+	<div class="navbutton">
+		<a href="../viewblog.php">View Blog</a>
+	</div>
+	<div class="navbutton">
+		<a href="../Customer/createblog.php">Create Blog</a>
+	</div>
+	<div class="navbutton">
+		<a href="../Account/changeprofile.php">Profile</a>
+	</div>
+	<div class="navbutton">
+		<a href="../Account/resetpassword.php">Change Password</a>
+	</div>
+	<?php if (myfunctions::is_super_user()): ?>
+	<div class="navbutton">
+		<a href="../administration/createsubject.php">Create Subject</a>
+	</div>
+	<?php endif; ?>
+	<div class="navbutton">
+		<a href="../logout.php">Logout</a>
+	</div>
+</nav>
